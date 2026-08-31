@@ -97,17 +97,35 @@ footer{max-width:760px;margin:0 auto;padding:0 20px 40px;color:var(--muted2);
       email</b>. This page cannot send a file itself.</div>
   </div>
 
-  <button class="primary" id="send">Send to the lab manager</button>
-  <div class="hint" style="text-align:center">Goes to nitsanf@technion.ac.il</div>
+  <div class="row">
+    <div><button class="primary" id="send" style="width:100%">Send from my email program</button></div>
+    <div><button class="ghost" id="sendweb" style="width:100%">Send from Outlook on the web</button></div>
+  </div>
+  <div class="hint" style="text-align:center">Either one goes to nitsanf@technion.ac.il —
+    use whichever you actually read your mail in.</div>
 
   <div class="card" style="margin-top:18px">
     <label>Your request</label>
+
+    <!-- THE SUBJECT IS SHOWN, AND COPYABLE ON ITS OWN.
+         The lab manager's app finds a request by matching this subject line.
+         Someone who copies only the body into webmail and types their own
+         subject sends a request that is never found -- so the subject is on
+         screen, has its own button, and says why it must not be changed. -->
+    <label style="margin-top:4px">Subject — send it exactly like this</label>
+    <div id="subjectout" class="mono"></div>
+    <div class="row" style="margin-top:8px">
+      <div><button type="button" class="ghost" id="copysubject" style="width:100%">Copy the subject</button></div>
+    </div>
+
+    <label style="margin-top:14px">Message</label>
     <div id="out"></div>
     <div class="row" style="margin-top:10px">
-      <div><button type="button" class="ghost" id="copy" style="width:100%">Copy this text</button></div>
+      <div><button type="button" class="ghost" id="copy" style="width:100%">Copy the message</button></div>
     </div>
-    <div class="hint" id="fallback">If no email window opened, copy this and send
-      it yourself to nitsanf@technion.ac.il — that works just as well.</div>
+    <div class="hint" id="fallback">If no email window opened, copy both boxes
+      and send them to nitsanf@technion.ac.il yourself — that works just as well, as long as
+      the subject line is unchanged.</div>
   </div>
 </main>
 
@@ -232,6 +250,7 @@ function subject() {
 
 function render() {
   document.getElementById('out').textContent = body() || '(nothing yet)';
+  document.getElementById('subjectout').textContent = subject();
 }
 document.getElementById('note').addEventListener('input', render);
 labSel.addEventListener('change', render);
@@ -248,7 +267,31 @@ document.getElementById('send').addEventListener('click', function () {
     '&body=' + encodeURIComponent(body());
   document.getElementById('fallback').innerHTML =
     'Your email program <b>should</b> have opened — press Send there. ' +
-    'If nothing happened, copy the text above and send it to ' + TO + ' yourself.';
+    'If nothing happened, use <b>Send from Outlook on the web</b>, or copy both ' +
+    'boxes above and send them to ' + TO + ' yourself.';
+});
+
+/* Outlook on the web, for the half of the bench with no mail client installed.
+   The deeplink carries the subject, which the mailto fallback could not: a
+   pasted body with a hand-typed subject is a request the lab manager never
+   finds. */
+document.getElementById('sendweb').addEventListener('click', function () {
+  if (!rows().length) { alert('Add at least one item first.'); return; }
+  window.open('https://outlook.office.com/mail/deeplink/compose'
+    + '?to=' + encodeURIComponent(TO)
+    + '&subject=' + encodeURIComponent(subject())
+    + '&body=' + encodeURIComponent(body()), '_blank', 'noopener');
+  document.getElementById('fallback').innerHTML =
+    'A compose window should have opened in a new tab — press Send there. ' +
+    'If you are not signed in, sign in and press the button again.';
+});
+
+document.getElementById('copysubject').addEventListener('click', function () {
+  var b = document.getElementById('copysubject');
+  navigator.clipboard.writeText(subject()).then(function () {
+    var t = b.textContent; b.textContent = 'copied';
+    setTimeout(function () { b.textContent = t; }, 1400);
+  });
 });
 
 document.getElementById('copy').addEventListener('click', function () {
