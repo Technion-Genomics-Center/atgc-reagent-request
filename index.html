@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a reagent · ATGC</title>
+<style>
+:root{
+  --bg:#fff; --panel:#f7fafd; --panel2:#eef3f8; --line:#e3ebf2; --ink:#262626;
+  --muted:#5f7488; --muted2:#93a4b5; --blue:#289de0; --red:#e73334;
+  --pink:#e82281; --orange:#fbac45; --green:#2bb673; --deep:#1b2a36;
+  --blue-ink:#12628f; --radius:14px; --radius-sm:8px;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --sans:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Raleway','Roboto','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 var(--sans);color:var(--ink);background:var(--bg)}
+.brandline{height:5px;background:linear-gradient(90deg,
+  var(--red),var(--orange) 34%,var(--blue) 67%,var(--pink))}
+header{padding:20px 20px 16px;max-width:760px;margin:0 auto}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;color:var(--deep)}
+.lead{color:var(--muted);font-size:14.5px;margin:6px 0 0}
+main{max-width:760px;margin:0 auto;padding:0 20px 60px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 17px;margin-bottom:14px}
+label{display:block;font-size:10.5px;font-weight:500;color:var(--muted2);
+  margin-bottom:4px;text-transform:uppercase;letter-spacing:.7px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:var(--radius-sm);font-family:var(--sans);font-size:15px;
+  color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(40,157,224,.14)}
+.row{display:flex;gap:11px;flex-wrap:wrap}
+.row>div{flex:1;min-width:150px}
+button{font-family:var(--display);font-size:15px;font-weight:600;padding:12px 20px;
+  border-radius:var(--radius-sm);border:1px solid transparent;cursor:pointer}
+.primary{background:var(--blue);color:#fff;width:100%}
+.primary:hover{background:#1b87c6}
+.ghost{background:#fff;border-color:var(--line);color:var(--muted)}
+.ghost:hover{border-color:var(--blue);color:var(--blue-ink)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+.item{border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:10px;background:var(--panel)}
+.item .top{display:flex;gap:9px;align-items:flex-start}
+.item .top>div:first-child{flex:1}
+.drop{border:none;background:none;color:var(--muted2);font-size:22px;
+  cursor:pointer;padding:0 6px;line-height:1}
+.drop:hover{color:var(--red)}
+.more{display:flex;gap:9px;margin-top:9px;flex-wrap:wrap}
+.more>div{flex:1;min-width:120px}
+#out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;
+  background:var(--panel2);border-radius:var(--radius-sm);padding:12px;
+  margin-top:10px;max-height:260px;overflow:auto}
+.note{background:rgba(251,172,69,.12);border:1px solid rgba(251,172,69,.45);
+  color:#8a5a08;border-radius:var(--radius-sm);padding:11px 13px;font-size:13.5px}
+.ok{background:rgba(43,182,115,.1);border:1px solid rgba(43,182,115,.35);
+  color:#1c7a4d;border-radius:var(--radius-sm);padding:11px 13px;font-size:13.5px}
+footer{max-width:760px;margin:0 auto;padding:0 20px 40px;color:var(--muted2);
+  font-family:var(--mono);font-size:11px}
+</style>
+</head>
+<body>
+<div class="brandline"></div>
+<header>
+  <h1>Request a reagent</h1>
+  <p class="lead">Fill this in and press send. It opens an email to the lab
+    manager with your request in it — nothing is submitted from this page.</p>
+</header>
+
+<main>
+  <div class="card">
+    <label for="lab">Which lab</label>
+    <select id="lab"></select>
+    <div class="hint">This is the shipping address, so it decides which building
+      the delivery goes to.</div>
+  </div>
+
+  <div class="card">
+    <label>What do you need</label>
+    <div id="items"></div>
+    <button type="button" class="ghost" id="add">+ another item</button>
+    <div class="hint">Start typing and pick from the list — that fills in the
+      catalogue number for you. Anything not on the list is fine; type it in.</div>
+  </div>
+
+  <div class="card">
+    <label for="note">Anything else worth knowing</label>
+    <textarea id="note" rows="3" placeholder="urgent, for a specific project, running low — whatever matters"></textarea>
+  </div>
+
+  <div class="card">
+    <label for="quote">Have a quote? (optional)</label>
+    <input type="file" id="quote" accept="application/pdf">
+    <div class="hint" id="quotehint">If a vendor sent you a quote, choose it here
+      so it is named in the request — then <b>attach the same file to the
+      email</b>. This page cannot send a file itself.</div>
+  </div>
+
+  <button class="primary" id="send">Send to the lab manager</button>
+  <div class="hint" style="text-align:center">Goes to nitsanf@technion.ac.il</div>
+
+  <div class="card" style="margin-top:18px">
+    <label>Your request</label>
+    <div id="out"></div>
+    <div class="row" style="margin-top:10px">
+      <div><button type="button" class="ghost" id="copy" style="width:100%">Copy this text</button></div>
+    </div>
+    <div class="hint" id="fallback">If no email window opened, copy this and send
+      it yourself to nitsanf@technion.ac.il — that works just as well.</div>
+  </div>
+</main>
+
+<footer>ATGC reagent request · the request travels in the email itself · no data leaves this page</footer>
+
+<script>
+var DATA = {"items":[{"n":".עגינה 7500 2Gen Smart 4 Thunderbolt ThinkPad L.","c":"40BE0135IS","v":"MDS"},{"n":"0AON החלפת מצברים באל פסק","c":"","v":"אדוויס"},{"n":"1-20 ul, low retention filter tips, sterile, (51mm),96pcs/rack, 10racks/pack","c":"PAK-UFPT-F-20-L","v":"אורנת"},{"n":"1-200 ul, low ret. filter tips, sterile, extra long (60mm),96pcs/rack, 10racks/pack","c":"PAK-UFPT-F-200E-L","v":"אורנת"},{"n":"1000ul Rainin LTS tip, rack, sterile, with filter, low retention,96pcs/rack,10racks/pac k","c":"PAK-RT1000RF-L","v":"אורנת"},{"n":"1000μL STERILE LOW-RETENTION FILTER TIPS FOR RAININ LTS PIPETTES 96X8","c":"LTS1000SL-F","v":"לייפג'ין"},{"n":"16S_V4_515F primer","c":"","v":"סיגמא"},{"n":"16S_V4_806R primer","c":"","v":"סיגמא"},{"n":"2-MERCAPTOETHANOL, FOR MOLECULAR BIOLOG&","c":"M3148-25ML","v":"סיגמא"},{"n":"20 Barrier 20μl Standard, Sterile, 96 Tips/Rack, 10 Racks/Pack","c":"SRS-14210","v":"אורנת"},{"n":"200ul Rainin LTS tip, rack, sterile, with filter, low retention,96pcs/rack, 10racks/pack++","c":"PAK-RT0200RF-L","v":"אורנת"},{"n":"20ul Rainin LTS tip, rack, sterile, with filter, low retention,96pcs/rack, 10racks/pack++","c":"PAK-RT020RF-L","v":"אורנת"},{"n":"20µL xTIP, LowRetention-Filtered-ST /10*96","c":"63300931","v":"לייפג'ין"},{"n":"24 Capillary Array 50 cm/ 1 array","c":"","v":"לביטאט"},{"n":"96 Well Plates, 150uL, conical, 25","c":"5042-8502","v":"אלדן"},{"n":"A96WS-02N HALF-SKIRT ABI 0.2ML PCR PLATES","c":"9280P9602HSC","v":"ביולאב"},{"n":"ABI genetic analyzer טיפול שנתי","c":"","v":"לביטאט"},{"n":"ABI genetic analyzer תיקון מאורר","c":"","v":"לאביטאט"},{"n":"Agencourt AMPure XP - 60 m","c":"BC-A63881","v":"רניום"},{"n":"ALUMINIUM METAL FOIL 300MM W 0.014 60 M","c":"110000067","v":"מחסן כימי"},{"n":"Anode Buffer Container (ABC) 3500 Series / 4 pcs","c":"AB-4393927","v":"רניום"},{"n":"BAGS BIOHAZARD FOR AUTOCLAVE 60 X 90 CM","c":"110000088","v":"מחסן כימי"},{"n":"BAGS BIOHAZARD FOR DISPOSAL STANDS 25X40","c":"110000098","v":"מחסן כימי"},{"n":"BAGS PE FOR PACKING 25 X 35CM PAC OF 100","c":"110000093","v":"מחסן כימי"},{"n":"BETAINE, 5M","c":"B0300-5VL","v":"סיגמא"},{"n":"BigDye™ Terminator v1.1 Cycle Sequencing Kit (4336776+ 433","c":"AB-4337451","v":"רניום"},{"n":"Biometra TAdvanced 96 SG Gradient 230V","c":"846-2-070-241","v":"ISI"},{"n":"BL PCR 8 STRIPS 125X8 SET ׂCAPS AND TUBES","c":"9260BL8STRIPSET","v":"ביולאב"},{"n":"Blunt/TA Ligase Master Mix - 50 rxn","c":"NEB-M0367S","v":"אורנת"},{"n":"BOXES FOR 25 MICROSCOPE SLIDES 76 X 26","c":"110000340","v":"מחסן כימי"},{"n":"BrilliantDye™ Terminator Cycle Sequencing kit, 100 rxn","c":"BRD1-100","v":"לייפג'ין"},{"n":"BSA, Ultra pure (50 mg/ml) 50 mg / PC","c":"AB-AM2616","v":"רניום"},{"n":"Cathode Buffer Container (CBC) 3500 Series/4 pack","c":"AB-4408256","v":"רניום"},{"n":"CF540X -M281 HP 203X טונר שחור","c":"200010451","v":"מחסן כללי"},{"n":"CF541X-M281 HP 203X טונר כחול","c":"200010452","v":"מחסן כללי"},{"n":"CF542X-M281 HP 203X טונר צהוב","c":"200010453","v":"מחסן כללי"},{"n":"CF543X-M281 HP 203X טונר אדום","c":"200010454","v":"מחסן כללי"},{"n":"Chomium GEM-X Single Cell 3' Chip Kit v4, 4 chips","c":"1000690 10x Genomics","v":"דניאל"},{"n":"Chomium GEM-X Single Cell 3' Kit v4, 16 rxns","c":"1000691 10x Genomics","v":"דניאל"},{"n":"Chromium Next GEM Chip H Single Cell Kit,16 rxns","c":"1000162","v":"דניאל"},{"n":"Chromium Next GEM Chip J Single Cell Kit, 16 rxn","c":"1000230","v":"דניאל"},{"n":"Chromium Next GEM Single Cell ATAC Kit v2, 4 rxn","c":"1000406","v":"דניאל"},{"n":"Chromium Next GEM Single Cell Multiome ATAC+ Gene Expression Reagent Bundle, 4 rxns","c":"1000285","v":"דניאל"},{"n":"CLEANING TISSUES KIMWIPES 900-S","c":"110000469","v":"מחסן כימי"},{"n":"CMx Cleaning Tray Kit","c":"122000152","v":"לייפג'ין"},{"n":"CMx Hs CD3 Marker Kit, Pro -4 Slides","c":"121500028","v":"לייפג'ין"},{"n":"CMx Hs Univ Cell Panel RNA Kit","c":"121500002","v":"לייפג'ין"},{"n":"CMx Hs Univ Cell Seg Kit, RNA","c":"121500020","v":"לייפג'ין"},{"n":"CMx Mm Univ Cell Panel RNA Kit","c":"121500040","v":"לייפג'ין"},{"n":"CMx RNA 1000plx 4sl Img Tray","c":"122000157","v":"לייפג'ין"},{"n":"CMx RNA Inst Buffer Kit, Med","c":"100481","v":"לייפג'ין"},{"n":"CMx RNAse Inhib, 4 sl Kit","c":"121500005","v":"לייפג'ין"},{"n":"CMx Slide Prep Kit, FFPE RNA","c":"121500006","v":"לייפג'ין"},{"n":"CMx SMI Cleaning Solution","c":"531-122000053","v":"לייפג'ין"},{"n":"Combitips,Eppendorf Quality, 0.1mL, 100pcs.(4 bags×25 pcs)","c":"EP 0030089405","v":"לומיטרון"},{"n":"Conditioning Reagent, 3500 Series / PC","c":"AB-4393718","v":"רניום"},{"n":"CosMx Custom Add On Panel (RNA ) Per Gene","c":"999336","v":"לייפג'ין"},{"n":"CosMx SMI Flow Cell, 4 sld","c":"122000061","v":"לייפג'ין"},{"n":"D1000 Sample Buffer","c":"5067-5602","v":"אלדן"},{"n":"D1000 ScreenTape","c":"5067-5582","v":"אלדן"},{"n":"Dell OptiPlex 7010MT- New Model","c":"","v":"יעל פתרונות משולבים בע\"מ"},{"n":"DL-Dithiothreitol, 1M aqueous solution","c":"646563","v":"סיגמא"},{"n":"DNEASY BLOOD & TISSUE KIT (250)","c":"20-69506","v":"איילקס"},{"n":"DNEASY BLOOD & TISSUE KIT (50)","c":"20-69504","v":"איילקס"},{"n":"Dual index kit TT set A, 96 Rxns","c":"1000215","v":"דניאל"},{"n":"Equalbit dsDNA HS Assay Kit 1,315 assays (500 if 1 sample)","c":"EQ121-02","v":"ביוגייט"},{"n":"Equalbit RNA HS Assay Kit, 250 assays (100 if 1 sample)","c":"EQ211-01","v":"ביוגייט"},{"n":"ETHYL ALCOHOL ABSOLUTE 99.8% (FORE H. P.","c":"140001761","v":"מחסן כימי"},{"n":"Exome Capture Panel 4 rxn V2","c":"IDT XGEN EXOME","v":"סינתזה"},{"n":"EZ DNA Methylation™ Kit (50 Rxns.)","c":"ZR-D5001","v":"זוטל"},{"n":"FG,CAPILLARY ARRAY 24-CAP 50CM RUO / PC","c":"","v":"רניום"},{"n":"FILTER-TIPS, 1000UL (1024)","c":"20-990352","v":"איילקס"},{"n":"FILTER-TIPS, 1000UL WIDE BORE (1024)","c":"20-990452","v":"איילקס"},{"n":"FLO-MIN114 Flow Cell (R10.4.1)","c":"FLO-MIN114","v":"Nanopore"},{"n":"Formamide (deionized)/ 500 g","c":"AB-AM9342","v":"רניום"},{"n":"GASKETS FOR FLANGES/PUMPS AS SPECIFIED","c":"110005929","v":"איילקס"},{"n":"GEM-X Flex Gene Expression Chip Kit, 4 chips","c":"1000791","v":"דניאל"},{"n":"GEM-X Flex Gene Expression Mouse, 4 samples","c":"1000796","v":"דניאל"},{"n":"GEM-X Flex v2 Human, 16 samples.","c":"1000927","v":"דניאל"},{"n":"GenePrint(R) 24 System, 100rxn","c":"B1870","v":"קיבוץ בית העמק"},{"n":"GeneScan™ 600 LIZ® dye Size Standard v2.0/800 rxn","c":"AB-4408399","v":"רניום"},{"n":"Genomic DNA Reagents","c":"5067-5366","v":"אלדן"},{"n":"Genomic DNA ScreenTape","c":"5067-5365","v":"אלדן"},{"n":"GeoMx Buffer H Kit - ProClin","c":"100476","v":"לייפג'ין"},{"n":"Hard-Shell® 96-Well PCR Plates, low profile, thin wall, skirted, white/clear Pkg of 50, white shell/clear well PCR plate, rigid 2-component design","c":"HSP9601","v":"ביו-ראד"},{"n":"High Sensitivity D1000 Buffer","c":"5067-5603","v":"אלדן"},{"n":"High Sensitivity D1000 ScreenTape","c":"5067-5584","v":"אלדן"},{"n":"High Sensitivity D5000 Ladder","c":"5067-5594","v":"אלדן"},{"n":"High Sensitivity D5000 Reagents","c":"5067-5593","v":"אלדן"},{"n":"High Sensitivity D5000 ScreenTape","c":"5067-5592","v":"אלדן"},{"n":"High sensitivity Genomic reagents","c":"5067-5635","v":"אלדן"},{"n":"High sensitivity Genomic tape","c":"5067-5634","v":"אלדן"},{"n":"High Sensitivity RNA ScreenTape","c":"5067-5579","v":"אלדן"},{"n":"High Sensitivity RNA ScreenTape sample buffer","c":"5067-5580","v":"אלדן"},{"n":"Hinged CellRack, 20ul Standard Barrier Tip, Sterile, Low Retention, 96 Tips/Rack, 10 Racks/Pack","c":"SRS-30370T","v":"אורנת"},{"n":"HP COLOR LJ PRO 3202DW","c":"499R0F","v":"זרם ישר"},{"n":"Hylab 300PE 1M sequencing","c":"910001074","v":"מעבדות חי"},{"n":"Hylab 300PE 2M sequencing","c":"910001074","v":"מעבדות חי"},{"n":"Hylab 300PE 6M sequencing","c":"910001074","v":"מעבדות חי"},{"n":"IIYAMA 27\" ProLite WQHD 100Hz 0.4ms IPS Monitor","c":"XU2792QSU-B6","v":"סי.די-לוג"},{"n":"Illumina DNA/RNA UD Indexes Set A, Tagmentation (96 Indexes","c":"20091654","v":"דניאל"},{"n":"Illumina DNA/RNA UD Indexes Set B, Tagmentation (96 Indexes","c":"20091656","v":"דניאל"},{"n":"Illumina DNA/RNA UD Indexes Set C, Tagmentation (96 Indexes","c":"20091658","v":"דניאל"},{"n":"Illumina DNA/RNA UD Indexes Set D, Tagmentation (96 Indexes","c":"20091660","v":"דניאל"},{"n":"Illumina Ribo-Zero + rRNA Depletion Kit(16 Sam)","c":"20040526","v":"דניאל"},{"n":"Illumina Single Cell 3' RNA Prep, T10(8 smp, 10,000smp)","c":"20135691","v":"דניאל"},{"n":"Illumina Single Cell Prep Starter Equipment","c":"20132796","v":"דניאל"},{"n":"Inf MethylationEPIC V2.0 Kit (8 Spl)","c":"20087706","v":"דניאל"},{"n":"IRCF meeting 2024 poster","c":"200005479","v":"דפוס טכניון"},{"n":"LABELLING TAPES PINK 3/4\" FOR DISPENSER","c":"110005111","v":"מחסן כימי"},{"n":"LABELLING TAPES WHITE 3/4\" FOR DISPENSER","c":"110005113","v":"מחסן כימי"},{"n":"LABELLING TAPES YELLOW 3/4\" FOR DISPENSE","c":"110005114","v":"מחסן כימי"},{"n":"LABELS AUTOCLAVE INDICATING ROLL18MMX50M","c":"110001455","v":"מחסן כימי"},{"n":"LENOVO X1 GEN13 14MT Ultra 7 258V 32GB 1TB 11PRO 3Yמגע נ","c":"21NS0075IV","v":"MDS"},{"n":"Loading Tips (10pk) for 4200TS","c":"5067-5599","v":"אלדן"},{"n":"Loading Tips (1pk) for 2200TS (384)","c":"5067-5153","v":"אלדן"},{"n":"M220 Holder XTU Insert milliTUBE 1 ml","c":"500422","v":"דניאל"},{"n":"MicroAmp® 8-Tube Strip, 0.2 ml/125 strips","c":"AB-N8010580","v":"רניום"},{"n":"MicroAmp® Optical 8-Cap Strip/300 strips","c":"AB-4323032","v":"רניום"},{"n":"microTUBE AFA Fiber Pre-Slit Snap-Cap 6x16mm(25)","c":"520045","v":"דניאל"},{"n":"milliTUBE 1 ml AFA Fiber (24)","c":"520135 COVARIS LTD.","v":"דניאל"},{"n":"MIRNEASY SERUM/PLASMA ADVANCED","c":"20-217204","v":"איילקס"},{"n":"Mx3000P Optical Strip Caps (120 count)","c":"401425","v":"אלדן"},{"n":"MµLTIGUARD3™ 1-10µl,Sterile 96 Tips/Rack,10 Racks","c":"SRS-30340","v":"מחסן כימי"},{"n":"Native Barcoding Kit 24 V14","c":"SQK-NBD114.24","v":"ננופור"},{"n":"NEBNext Multiplex Oligos for Illumina (96 Unique Dual Index Primer Pairs Set 3) – 96 rxns","c":"NEB-E6444S","v":"אורנת"},{"n":"NEBNext Multiplex Oligos for Illumina (96 Unique Dual Index Primer Pairs Set 4) – 96 rxns","c":"NEB-E6446S","v":"אורנת"},{"n":"NEBNext Multiplex Oligos for Illumina (96 Unique Dual Index Primer Pairs) - 96 rxns","c":"NEB-E6440S","v":"אורנת"},{"n":"NEBNext Multiplex Oligos for Illumina (96 Unique Dual Index Primer Pairs) Set 2 – 96 rxns","c":"NEB-E6442S","v":"אורנת"},{"n":"NEBNext Poly(A) mRNA Magnetic Isolation Module – 96 rxns","c":"NEB-E7490L","v":"אורנת"},{"n":"NEBNext Quick Ligation Module- 20 rn","c":"NEB-E6056S","v":"אורנת"},{"n":"NEBNext rRNA Depletion Kit (Bacteria), w/o purification beads – 24 rxns","c":"NEB-E7850L","v":"אורנת"},{"n":"NEBNext rRNA Depletion Kit (Bacteria), w/o purification beads – 6 rxns","c":"NEB-E7850S","v":"אורנת"},{"n":"NEBNext rRNA Depletion Kit v2 (Human, Mouse, Rat) with RNA Sample Purification Beads – 6 rxns","c":"NEB-E7405S","v":"אורנת"},{"n":"NEBNext rRNA Depletion Kit v2 (Human, Mouse, Rat) with RNA Sample Purification Beads – 6 rxns","c":"NEB-E7400L","v":"אורנת"},{"n":"NEBNext rRNA Depletion Kit v2 (Human, Mouse, Rat) – 6 rxns","c":"NEB-E7400S","v":"אורנת"},{"n":"NEBNext Ultra II Directional RNA Library Prep Kit for Illumina - 96 rxns","c":"NEB-E7760L","v":"אורנת"},{"n":"NEBNext Ultra II DNA Library Prep Kit for Illumina - 24 rxns","c":"NEB-E7645S","v":"אורנת"},{"n":"NEBNext Ultra II End Repair/dA-Tailing Module - 24 rxns","c":"NEB-E7546S","v":"אורנת"},{"n":"NEBNext Ultra II FS DNA Library Prep Kit for Illumina - 24 rxns","c":"NEB-E7805S","v":"אורנת"},{"n":"NEBNext Ultra II Q5 Master Mix 250rxn","c":"NEB-M0544L","v":"אורנת"},{"n":"NEBNext Ultra II Q5 Master Mix 500rxn","c":"NEB-M0544X","v":"אורנת"},{"n":"NEBNext Ultra II RNA Library Prep with Sample Purification Beads - 96 rxns","c":"NEB-E7775L","v":"אורנת"},{"n":"NEBNext UltraExpress™ RNA Library Prep Kit, 96 rxns","c":"NEB-E3330L","v":"אורנת"},{"n":"Needle Change Cartridge","c":"5067-5783","v":"אלדן"},{"n":"NEPA Electroporation Cuvettes 2mm gap, 50 pcs/pack","c":"ec-002","v":"אלמוג"},{"n":"Nextera DNA Flex Pre-Enrichment Library Prep Reagents (16 samples)","c":"20025519","v":"דניאל"},{"n":"Nextera XT DNA Library Preparation Kit 24 sample Preparation Kit (24 Samples)","c":"FC-131- 1024","v":"דניאל"},{"n":"NextSeq 2000 P1 XLEAP-SBS Reagent Kit (100cycles)","c":"20100983","v":"דניאל"},{"n":"NextSeq 2000 P1 XLEAP-SBS Reagent Kit (300cycles)","c":"20100982","v":"דניאל"},{"n":"NextSeq 2000 P1 XLEAP-SBS Reagent Kit (600 cycles).","c":"20100981","v":"דניאל"},{"n":"NextSeq 2000 P2 XLEAP-SBS Reagent Kit (100 cycles).","c":"20100987","v":"דניאל"},{"n":"NextSeq 2000 P2 XLEAP-SBS Reagent Kit (200 cycles).","c":"20100986","v":"דניאל"},{"n":"NextSeq 2000 P2 XLEAP-SBS Reagent Kit (300 cycles)","c":"20100985","v":"דניאל"},{"n":"NextSeq 2000 P3 XLEAP-SBS Reagent Kit (100 cycles)","c":"20100990","v":"דניאל"},{"n":"NextSeq 2000 P3 XLEAP-SBS Reagent Kit (200 cycles)","c":"20100989","v":"דניאל"},{"n":"NextSeq 2000 P3 XLEAP-SBS Reagent Kit (300 cycles)","c":"20100988","v":"דניאל"},{"n":"NextSeq 2000 P4 XLEAP-SBS Reagent Kit (100 cycles).","c":"20100994","v":"דניאל"},{"n":"NextSeq 2000 P4 XLEAP-SBS Reagent Kit (300 cycles)","c":"20100992","v":"דניאל"},{"n":"NextSeq 2000 P4 XLEAP-SBS Reagent Kit (50 cycles)","c":"20100995","v":"דניאל"},{"n":"olink reveal","c":"BD96200","v":"דניאל"},{"n":"Optical 96-well Reaction Plate, with Barcode 20/Pkg","c":"AB-4306737","v":"רניום"},{"n":"Optima DTR™ Ultra 96-Well Plate Kit , 50 Plates","c":"60122","v":"רניום"},{"n":"Optima DTR™ Ultra 96-Well Plate Kit, 1 Plate","c":"94836","v":"רניום"},{"n":"PBS - Phosphate Buffered Saline (10X) pH 7.4, RNase-free Or any equivalent nuclease/RNase-free 10X PBS pH 7.4","c":"AM9624","v":"רניום"},{"n":"PBS, PH 7.2 500ML","c":"20012027","v":"רניום"},{"n":"PCR 8 Tubestrip 0.2ml w/attchd flatcap","c":"110004546","v":"מחסן כימי"},{"n":"PCR 96-FLT-C 25 PLATES","c":"81876PCR96FLTC2","v":"ביולאב"},{"n":"PCR plate sealers","c":"2939-6100","v":"ירדן"},{"n":"PCR8-HT\\SFC-8120 REGULAR RT PCR 0.2ML 8 1STRIP 125X8 INCL","c":"9280PCR0208RT","v":"ביולאב"},{"n":"PhiX Control Kit v3 , 1 kit","c":"FC-110-3001","v":"דניאל"},{"n":"Phusion High-Fidelity DNAPolymerase - 100 units, 50ul","c":"NEB-M0530S","v":"אורנת"},{"n":"pipette repair","c":"","v":"לבוטל"},{"n":"POP-7 POLYMER 3500 SERIES / (384 samples)","c":"AB-4393708","v":"רניום"},{"n":"PROTECTOR RNASE INHIBITOR, 2000 U","c":"3335399001","v":"סיגמא"},{"n":"QIACUITY NANOPLATE TRAY (2)","c":"20-250098 (110008013)","v":"איילקס"},{"n":"QIACUITY ROLLER","c":"20-911105 (110008013)","v":"איילקס"},{"n":"QIASEQ 24-INDEX TCR UDI (24)","c":"","v":"איילקס"},{"n":"QIASEQ MIRNA 12 INDEX KIT IL UDI (12)","c":"20-331601","v":"איילקס"},{"n":"QIASEQ MIRNA 96 INDEX KIT IL UDI","c":"20-331905","v":"איילקס"},{"n":"QIASEQ MIRNA LIBARY KIT (12)","c":"20-331502T","v":"איילקס"},{"n":"QIAseq Targeted RNA Panel Human TCR","c":"20-334651","v":"איילקס"},{"n":"QIAseq Targeted RNA Panel Mouse TCR","c":"20-334671","v":"איילקס"},{"n":"QIASHREDDER (50)","c":"20-79654","v":"איילקס"},{"n":"QS1 calibration","c":"","v":"רניום"},{"n":"QS3 calibration","c":"","v":"רניום"},{"n":"QuantSeq 3’ mRNA-Seq V2 Library Prep Kit FWD with UDI 12 nt Set B1,, 1 rxn/UDI, 24 preps","c":"LX-192.24","v":"זוטל"},{"n":"Qubit HS RNA","c":"Q32852","v":"רניום"},{"n":"Rapid Barcoding Kit 24 V14","c":"SQK-RBK114.24","v":"Nanopore"},{"n":"REAGENT RESERVOIR PS N/S 50ml 100/boxREA","c":"110006550","v":"מחסן כימי"},{"n":"RedHat license","c":"","v":"מטריקס"},{"n":"Reservoir, 25ML, Indiv.Wrap, Sterile, 100 Individually Wrapped/Case","c":"SRS-39900","v":"אורנת"},{"n":"RNA easy extraction kit [250]","c":"20-74106","v":"איילקס"},{"n":"RNA ScreenTape","c":"5067-5576","v":"אלדן"},{"n":"RNA ScreenTape Sample Buffer","c":"5067-5577","v":"אלדן"},{"n":"RNase H - 250 units, 50ul","c":"NEB-M0297S","v":"אורנת"},{"n":"RNase Inhibitor, Murine - 3,000 units, 75ul.","c":"NEB-M0314S","v":"אורנת"},{"n":"RNAse ZAP","c":"R2020-250ML","v":"סיגמא"},{"n":"RNAse ZAP","c":"R2020-6X260ML","v":"סיגמא"},{"n":"RNASE-FREE DNASE SET (50)","c":"20-79254","v":"איילקס"},{"n":"RNEASY FFPE KIT (50)","c":"20-73504","v":"איילקס"},{"n":"RNEASY MICRO KIT (50)","c":"20-74004","v":"איילקס"},{"n":"ROTOR ADAPTERS (10 X 24)","c":"20-990394","v":"איילקס"},{"n":"SAFETY CONTAINER FOR SHARPS 5 LTR","c":"110003479","v":"מחסן כימי"},{"n":"SAMPLE FIXATION KIT","c":"2020001","v":"Lifegene"},{"n":"Sanger primers","c":"IDT-25NM","v":"סינתזה"},{"n":"SCALPELS DISSECTING BLADES STERILE NO 10","c":"110001714","v":"מחסן כימי"},{"n":"SCISSORS DISSEC. CURVED NARROW BLADE 105","c":"","v":"מחסן כימי"},{"n":"SCISSORS DISSEC. STRAIGHT N/BLADE 105 MM","c":"","v":"מחסן כימי"},{"n":"Sequencing 300PE 10M","c":"SRN001","v":"מעבדות חי"},{"n":"Sequencing 300PE 15M","c":"SRN001","v":"מעבדות חי"},{"n":"Sequencing 300PE 2M","c":"SRN001","v":"מעבדות חי"},{"n":"Sequencing 300PE 5M","c":"","v":"מעבדות חי"},{"n":"SINGLE CELL RNA SEQ KIT","c":"2020008","v":"Lifegene"},{"n":"Single Index Kit N Set A, 96 rxns","c":"1000212","v":"דניאל"},{"n":"SMART-Seq® mRNA 24 Rxns","c":"634772","v":"דניאל"},{"n":"SMART-Seq® Stranded Kit 12 Rxns","c":"634442","v":"דניאל"},{"n":"SMART-Seq® Total RNA Pico Input 96 rxns","c":"634358","v":"דניאל"},{"n":"SMART-Seq® Total RNA Single Cell 24 rxns","c":"634360","v":"דניאל"},{"n":"SMART-Seq® Total RNA Single Cell 96 rxns","c":"634361","v":"דניאל"},{"n":"SMaRT-Seq® UDI index 96","c":"634752","v":"דניאל"},{"n":"SODIUM HYDROXIDE VOLUM. SOLU. N/1 S.G.","c":"140003594","v":"מחסן כימי"},{"n":"SP6 primer for Sanger","c":"","v":"סיגמא"},{"n":"SP6 Promoter universal primer","c":"IDT-25NM","v":"סינתזה"},{"n":"SPRIselect Reagent 60mL","c":"BC-B23318","v":"רניום"},{"n":"SSC BUFFER 20X CONCENTRATE","c":"S6639-1L","v":"סיגמא"},{"n":"Sulfosuccinimidyl acetate (sulfo-nhs-acetate) 100 mg","c":"TS-26777","v":"רניום"},{"n":"SuperScript II Reverse Transcriptase \\2000 un","c":"18064022","v":"רניום"},{"n":"SuperScript® IV Reverse Transcriptase 10,000 units","c":"18090050","v":"רניום"},{"n":"SYRINGES PLASTIC DISP.+NEEDLES STER. 1ML","c":"110002035","v":"מחסן כימי"},{"n":"T7 prom","c":"IDT-25NM","v":"סינתזה"},{"n":"T7 ter primer","c":"IDT-25NM","v":"סינתזה"},{"n":"Tagmentation Toolkit – Indexing Primer Module","c":"955254","v":"לייפג'ין"},{"n":"Tagmentation Toolkit – Pre-Indexing Module","c":"955255","v":"לייפג'ין"},{"n":"tip refill system in stacks 200 microl","c":"81876RFL222C","v":"מחסן כימי"},{"n":"TIPS FILTER (BARRIER) STER. UP TO 1000MI","c":"110003433","v":"מחסן כימי"},{"n":"TIPS FILTER(BARRIER)STERILE UP TO 200MIC","c":"110002194","v":"מחסן כימי"},{"n":"Toshiba MG Series Enterprise 512e 7200 HDD 20TB ק.ד","c":"MG10ACA20TE","v":"אמ.דיאס אלירן מחשבים"},{"n":"Toshiba N300 *BULK NAS HDD 10TB (256MB) 7200rprmp 1","c":"HDWG11AUZSVA","v":"אמ.דיאס אלירן מחשבים"},{"n":"TRIS EDTA BUFFER SOLUTION PH 8.0, FOR MO","c":"93283-100ML","v":"סיגמא"},{"n":"TUBES CENTRIFUGE PCR THIN WALL 0.2 ML PP","c":"110002235","v":"מחסן כימי"},{"n":"TUBES CENTRIFUGE PP CONI. TC STER.50 ML","c":"8187632105051","v":"ביולאב"},{"n":"TUBES CENTRIFUGE PP STOPP. MICRO 2 ML(EP","c":"EP 0030120094","v":"לומיטרון"},{"n":"TUBES CENTRIFUGE PP. STOP. MICRO 1.7 ML","c":"110002232","v":"מחסן כימי"},{"n":"TUBES CENTRIFUGE PP. STOP. MICRO 1.7 ML","c":"","v":"ביולאב"},{"n":"TUBES NESSLER LOW FORM GRADUATED 50 ML","c":"110002306","v":"מחסן כימי"},{"n":"Twin.Tec PCR Plate 96, skirted, 150 µL, 25/pck","c":"EP 0030128648","v":"לומיטרון"},{"n":"TYPE-IT MICROSATELLITE PCR KIT (200)","c":"20-206243","v":"איילקס"},{"n":"Unique Dual Index Kit (1-24) 24 Rxns","c":"634756","v":"דניאל"},{"n":"Unique Dual Index Kit (97-192) 96Rxns","c":"634753","v":"דניאל"},{"n":"Upgrade Sanger system","c":"","v":"לאביטאט"},{"n":"UREA SOLUTION, 8 M IN WATER","c":"51457-100ML","v":"סיגמא"},{"n":"VERBATIM Vi550 S3 2.5″ SSD 256GB","c":"","v":"קדם דור מחשבים"},{"n":"Visium CytAssist for FFPE Spatial GeneExpression 6.5mm,Human, 4 rxns","c":"1000520","v":"דניאל"},{"n":"Visium CytAssist for FFPE Spatial GeneExpression 6.5mm,Mouse, 4 rxns","c":"1000521","v":"דניאל"},{"n":"Visium HD, Human Transcriptome, 6.5 mm, 4 rxns","c":"1000675","v":"דניאל"},{"n":"Watchmaker mRNA Library Prep Kit, 24Rxn","c":"WM-7BK0001-024","v":"זוטל"},{"n":"Watchmaker Stubby Adapter & UDI Primers (Plate 1A) Set of 24 indexes: 1-24","c":"WM-P1000320","v":"זוטל"},{"n":"Water UltraPure (Dnase/Rnase-Free) 500ml","c":"140013044","v":"מחסן כימי"},{"n":"Water UltraPure (Dnase/Rnase-Free)1000ml","c":"140013131","v":"מחסן כימי"},{"n":"XYLENE (ISOMER MIXTURE) A. R.","c":"140004124","v":"מחסן כימי"},{"n":"Zymo-Seq RiboFree™ Total RNA Library Prep Kit (12 Preps.)","c":"ZR-R3000","v":"זוטל"},{"n":"Zymo-Seq RRBS Library Kit 24 rxn","c":"ZR-D5460","v":"זוטל"},{"n":"Zymo-Seq RRBS Library Kit 48 rxn","c":"ZR-D5461","v":"זוטל"},{"n":"Zymo-Seq UDI Primer Set (Indexes 1-12)","c":"ZR-D3008","v":"זוטל"},{"n":"Zymo-Seq™ UDI Primer Plate (Indexes 1-96)_x000D_","c":"ZR-D3096","v":"זוטל"},{"n":"גליל מגבות נייר לתעשיה קלינקס 1/1 -1178","c":"200000377","v":"מחסן כללי"},{"n":"דמי משלוח","c":"","v":"אדוויס"},{"n":"דפסת לייזר צבע משולבת אלחfdw4302 MFP Pro LaserJet Color H","c":"300000833","v":"MDS"},{"n":"הומוגינייזר ידני דגם E-1200PT Polytron תוצרת KIN","c":"11010025","v":"לבוטל"},{"n":"זיכרון נייד SANDISK CRUZER BLADE Z50 GB16 שחור","c":"25110003","v":"מכלול"},{"n":"חוזה שירות Chromium X לשנה","c":"910000336","v":"דניאל"},{"n":"חנקן נוזלי","c":"600014864","v":"מחסן רפואה"},{"n":"טונר מקורי אדום HP CF213A-131A","c":"200008422","v":"מחסן כללי"},{"n":"טונר מקורי כחול HP CF211A-131A","c":"200005930","v":"מחסן כללי"},{"n":"טונר מקורי צהוב HP CF212A-131A","c":"200005830","v":"מחסן כללי"},{"n":"טונר מקורי שחור HP CF210X-131X","c":"200005933","v":"מחסן כללי"},{"n":"טוש לשקפים M כחול 843/41 סטאבילו.","c":"200002552","v":"מכלול"},{"n":"טוש לשקפים M שחור 843/41 סטאבילו.","c":"200002551","v":"מכלול"},{"n":"טיפול בפיפטור רב ערוצי. פיפטור חשמלי 8 ערוצים","c":"910000570","v":"רניום"},{"n":"יקור טכנאי באתר הלקוח-פקולטה לרפואה","c":"","v":"אדוויס"},{"n":"כפפות ניטריל M","c":"110004454","v":"מחסן כימי"},{"n":"מגבות נייר דו שכבתי 225 מ\"מ-1/6 1182","c":"200000378","v":"מחסן כללי"},{"n":"מחשב נייח","c":"","v":"יעל פתרונות משולבים בע\"מ"},{"n":"מיקרופון למחשב עם חיבור USB","c":"25060085","v":"מכלול"},{"n":"מכלול בטריות","c":"200010952","v":"מכלול"},{"n":"מכלול ציוד משרדי","c":"200010952","v":"מכלול"},{"n":"מסך מחשב 27\"","c":"","v":"יעל פתרונות משולבים בע\"מ"},{"n":"מעמד שטוח עבור E 1200 PT כולל מתאם לאחיזת מנוע ההומוגנייזר.","c":"11040007","v":"לבוטל"},{"n":"מפיות נייר חד שכבתי טישו בדיספנסר","c":"200000380","v":"מחסן כללי"},{"n":"מפיות נייר חד שכבתי\"טישו\"33#33 ס\"מ לבן","c":"200000381","v":"מחסן כללי"},{"n":"מצבר נטען ל UPS","c":"500020421","v":"אדוויס"},{"n":"משלוח","c":"","v":"לבוטל"},{"n":"נייר צילום 80 גרם A4 גרפיטי","c":"200007522","v":"מחסן כללי"},{"n":"נייר צילום 80 גרם A4 קופיקל ממוחזר 50%","c":"200010851","v":"מחסן כללי"},{"n":"סבון כלים נוזלי מרוכז 18%","c":"200000347","v":"מחסן כללי"},{"n":"סוכר לבן באריזה של 1 ק\"ג","c":"200000571","v":"מחסן כללי"},{"n":"סכין הומוגניזציה מסדרת EasyClean, בקוטר 5 מ\"מ","c":"11030012","v":"לבוטל"},{"n":"עיצוב לוגו- יובל אברהם","c":"910001963","v":"יובל אברהם"},{"n":"פנקס שוברים לנסיעות עירוניות במוניות","c":"200000165","v":"מחסן כללי"},{"n":"פרסונה B בינוני/יד D3 N/החלקה/מרופד GOLF 405 בז'/אלומ","c":"GA241476","v":"גלובל"},{"n":"ציוד משרדי- כללי","c":"200010952","v":"מכלול"},{"n":"קפה נמס 200 גרם פלטיניום גבישי","c":"200000576","v":"מחסן כללי"},{"n":"קפה שחור 200 גרם (עלית)","c":"200000579","v":"מחסן כללי"},{"n":"רמקולים למחשב","c":"25062720","v":"מכלול"},{"n":"שירות הובלת חומרים","c":"910002586","v":"ביואנליטיקס"},{"n":"שירות לפי שעת נסיעה עבור תחזוקה","c":"910000338","v":"איילקס"},{"n":"שירות לפי שעת עבודה","c":"910000337","v":"דניאל"},{"n":"שירותי כיול ציוד מעבדתי","c":"910000570","v":"ביואנליטיקס"},{"n":"שעת טכנאי","c":"910002068","v":"איילקס"},{"n":"תה ויסוצקי","c":"200001996","v":"מחסן כללי"},{"n":"תה ויסוצקי","c":"200000573","v":"מחסן כללי"},{"n":"תה- לימונית לואיזה","c":"200000573","v":"מחסן כללי"},{"n":"תוויות סימון מלבניות לבמחנות 1.5 מ\"ל למדפסת תויות טרמית","c":"9138-2750","v":"ירדן"}],"vendors":["ISI","Lifegene","MDS","Nanopore","אדוויס","אורנת","איילקס","אלדן","אלמוג","אמ.דיאס אלירן מחשבים","ביו-ראד","ביואנליטיקס","ביוגייט","ביולאב","גלובל","דניאל","דפוס טכניון","זוטל","זרם ישר","יובל אברהם","יעל פתרונות משולבים בע\"מ","ירדן","לאביטאט","לבוטל","לביטאט","לומיטרון","לייפג'ין","מחסן כימי","מחסן כללי","מחסן רפואה","מטריקס","מכלול","מעבדות חי","ננופור","סי.די-לוג","סיגמא","סינתזה","קדם דור מחשבים","קיבוץ בית העמק","רניום"]}, LABS = ["Emerson", "Medicine (Rappaport)"], TO = "nitsanf@technion.ac.il", SUBJ = "ATGC reagent request";
+
+var labSel = document.getElementById('lab');
+LABS.forEach(function (l) {
+  var o = document.createElement('option'); o.textContent = l; labSel.appendChild(o);
+});
+
+/* One datalist for every item name, shared by every row. */
+var dl = document.createElement('datalist');
+dl.id = 'catalogue';
+DATA.items.forEach(function (it) {
+  var o = document.createElement('option');
+  o.value = it.n;
+  if (it.c) o.label = it.c;
+  dl.appendChild(o);
+});
+document.body.appendChild(dl);
+
+var vdl = document.createElement('datalist');
+vdl.id = 'vendors';
+DATA.vendors.forEach(function (v) {
+  var o = document.createElement('option'); o.value = v; vdl.appendChild(o);
+});
+document.body.appendChild(vdl);
+
+var items = document.getElementById('items');
+
+function addRow() {
+  var d = document.createElement('div');
+  d.className = 'item';
+  d.innerHTML =
+    '<div class="top">' +
+      '<div><label>Item</label>' +
+      '<input class="i-name" list="catalogue" placeholder="start typing, e.g. tips or poly A"></div>' +
+      '<button type="button" class="drop" title="remove">&times;</button>' +
+    '</div>' +
+    '<div class="more">' +
+      '<div><label>How many</label><input class="i-qty" value="1" inputmode="numeric"></div>' +
+      '<div><label>Catalogue number</label><input class="i-cat" placeholder="filled in for you"></div>' +
+      '<div><label>Preferred vendor</label><input class="i-vendor" list="vendors" placeholder="only if it matters"></div>' +
+    '</div>';
+  items.appendChild(d);
+
+  var name = d.querySelector('.i-name');
+  name.addEventListener('input', function () {
+    var hit = DATA.items.filter(function (it) { return it.n === name.value; })[0];
+    if (hit) {
+      if (hit.c) d.querySelector('.i-cat').value = hit.c;
+      if (hit.v && !d.querySelector('.i-vendor').value) {
+        d.querySelector('.i-vendor').placeholder = 'usually ' + hit.v;
+      }
+    }
+    render();
+  });
+  d.querySelectorAll('input').forEach(function (i) {
+    i.addEventListener('input', render);
+  });
+  d.querySelector('.drop').addEventListener('click', function () {
+    if (items.children.length > 1) { d.remove(); render(); }
+  });
+  return d;
+}
+addRow();
+document.getElementById('add').addEventListener('click', function () {
+  addRow().querySelector('.i-name').focus();
+});
+
+var quoteName = '';
+document.getElementById('quote').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+  quoteName = f ? f.name : '';
+  document.getElementById('quotehint').innerHTML = quoteName
+    ? 'Named in the request as <b>' + quoteName + '</b>. Remember to <b>attach ' +
+      'the same file to the email</b> — this page cannot send it.'
+    : 'If a vendor sent you a quote, choose it here so it is named in the ' +
+      'request — then <b>attach the same file to the email</b>.';
+  render();
+});
+
+function rows() {
+  return [].slice.call(items.children).map(function (d) {
+    return {
+      name: d.querySelector('.i-name').value.trim(),
+      qty: d.querySelector('.i-qty').value.trim(),
+      cat: d.querySelector('.i-cat').value.trim(),
+      vendor: d.querySelector('.i-vendor').value.trim()
+    };
+  }).filter(function (r) { return r.name; });
+}
+
+function body() {
+  var rs = rows(), out = [];
+  out.push('Lab: ' + labSel.value);
+  out.push('');
+  rs.forEach(function (r, i) {
+    out.push((i + 1) + '. ' + r.name);
+    out.push('   quantity: ' + (r.qty || '1'));
+    if (r.cat) out.push('   cat: ' + r.cat);
+    if (r.vendor) out.push('   preferred vendor: ' + r.vendor);
+  });
+  var n = document.getElementById('note').value.trim();
+  if (n) { out.push(''); out.push('Note: ' + n); }
+  if (quoteName) {
+    out.push('');
+    out.push('Quote attached: ' + quoteName);
+  }
+  return out.join('\n');
+}
+
+function subject() {
+  var rs = rows();
+  if (rs.length === 1) return SUBJ + ' — ' + rs[0].name;
+  if (rs.length > 1) return SUBJ + ' — ' + rs.length + ' items';
+  return SUBJ;
+}
+
+function render() {
+  document.getElementById('out').textContent = body() || '(nothing yet)';
+}
+document.getElementById('note').addEventListener('input', render);
+labSel.addEventListener('change', render);
+render();
+
+document.getElementById('send').addEventListener('click', function () {
+  if (!rows().length) { alert('Add at least one item first.'); return; }
+  /* mailto carries the whole request, because a request is a dozen short
+     fields with nothing to attach. On a machine with no mail client set up
+     this does nothing at all - which is why the text is always on screen with
+     a Copy button below. */
+  window.location.href = 'mailto:' + TO +
+    '?subject=' + encodeURIComponent(subject()) +
+    '&body=' + encodeURIComponent(body());
+  document.getElementById('fallback').innerHTML =
+    'Your email program <b>should</b> have opened — press Send there. ' +
+    'If nothing happened, copy the text above and send it to ' + TO + ' yourself.';
+});
+
+document.getElementById('copy').addEventListener('click', function () {
+  var b = document.getElementById('copy');
+  navigator.clipboard.writeText(body()).then(function () {
+    var t = b.textContent; b.textContent = 'copied';
+    setTimeout(function () { b.textContent = t; }, 1400);
+  });
+});
+</script>
+</body>
+</html>

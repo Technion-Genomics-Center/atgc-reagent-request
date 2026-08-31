@@ -1,0 +1,40 @@
+name: Deploy to GitHub Pages
+
+# WHY THIS DOES NOT REBUILD
+#
+# build.py reads the reagent catalogue from the lab share, and a runner has no
+# share. So the built page is pushed to the gh-pages branch from a machine that
+# does have it, after build.py has passed its checks there -- including the
+# check that no price reached the page.
+#
+# This workflow only serves what that build produced. It exists because pushing
+# it is the one way to create the Pages site without an API call.
+
+on:
+  push:
+    branches: [gh-pages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
